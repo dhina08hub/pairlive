@@ -3,48 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PairLive — Random Video Chat (Boy ↔ Girl)</title>
-  <!-- Loaded from CDN so it works on GitHub Pages -->
+  <title>pairlive08 — PairLive Random Video Chat (Boy ↔ Girl)</title>
+  <meta name="description" content="pairlive08 - Free random video and text chat matching Boy and Girl live on PairLive." />
+  <meta name="keywords" content="pairlive08, PairLive, random video chat, boy girl chat" />
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
 
     header {
-      padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #334155;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 14px; background: #1e293b; border-bottom: 1px solid #334155;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-shrink: 0;
     }
-    header h1 { font-size: 1.1rem; color: #38bdf8; }
-    #status { font-size: 0.85rem; color: #94a3b8; text-align: right; }
+    header h1 { font-size: 1rem; color: #38bdf8; }
+    #status { font-size: 0.8rem; color: #94a3b8; text-align: right; }
 
     /* Main Layout */
-    main { flex: 1; display: flex; gap: 12px; padding: 12px; overflow: hidden; }
-    .video-section { flex: 2; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-    .videos { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 0; }
-    video {
-      width: 100%; height: 100%; background: #020617; border-radius: 10px;
-      object-fit: cover; border: 2px solid #334155;
+    main { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px; overflow: hidden; min-height: 0; }
+    .video-section { flex: 1.6; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+
+    /* Big screen for stranger + Small floating box for you */
+    .videos {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #334155;
     }
-    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    #remoteVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #020617;
+    }
+
+    #localVideo {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 105px;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #38bdf8;
+      background: #0f172a;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .controls { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 
     /* Chat Section */
     .chat-section {
-      flex: 1; background: #1e293b; border-radius: 10px; border: 1px solid #334155;
-      display: flex; flex-direction: column; overflow: hidden; min-height: 180px;
+      flex: 0.9; background: #1e293b; border-radius: 10px; border: 1px solid #334155;
+      display: flex; flex-direction: column; overflow: hidden; min-height: 120px;
     }
-    #messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .msg { padding: 8px 12px; border-radius: 8px; max-width: 85%; font-size: 0.9rem; word-wrap: break-word; }
+    #messages { flex: 1; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .msg { padding: 7px 11px; border-radius: 8px; max-width: 85%; font-size: 0.88rem; word-wrap: break-word; }
     .msg.me { background: #0284c7; align-self: flex-end; }
     .msg.stranger { background: #334155; align-self: flex-start; }
-    .msg.system { background: transparent; color: #94a3b8; font-size: 0.8rem; align-self: center; font-style: italic; text-align: center; }
-    .chat-input { display: flex; border-top: 1px solid #334155; }
+    .msg.system { background: transparent; color: #94a3b8; font-size: 0.78rem; align-self: center; font-style: italic; text-align: center; }
+    .chat-input { display: flex; border-top: 1px solid #334155; flex-shrink: 0; }
     .chat-input input {
-      flex: 1; padding: 12px; border: none; background: #0f172a; color: white; outline: none; font-size: 0.95rem;
+      flex: 1; padding: 10px 12px; border: none; background: #0f172a; color: white; outline: none; font-size: 0.9rem;
     }
 
     /* Buttons & Gender Selector */
     select, button {
-      padding: 10px 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+      padding: 10px 12px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.88rem;
     }
     select { background: #334155; color: white; }
     #startBtn { background: #10b981; color: white; flex: 1; }
@@ -52,24 +82,29 @@
     #sendBtn { background: #0284c7; color: white; border-radius: 0; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    @media (max-width: 768px) {
-      main { flex-direction: column; }
-      .videos { grid-template-columns: 1fr; }
+    /* Desktop / Wide Screen */
+    @media (min-width: 769px) {
+      main { flex-direction: row; padding: 12px; gap: 12px; }
+      .video-section { flex: 2; }
+      .chat-section { flex: 1; }
+      #localVideo { width: 170px; height: 125px; }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>PairLive (Boy ↔ Girl)</h1>
-    <div id="status">Select gender & tap Start</div>
+    <h1>pairlive08 (Boy ↔ Girl)</h1>
+    <div id="status">Connecting...</div>
   </header>
 
   <main>
     <div class="video-section">
       <div class="videos">
-        <video id="localVideo" autoplay playsinline muted></video>
+        <!-- Big screen: Opposite person -->
         <video id="remoteVideo" autoplay playsinline></video>
+        <!-- Small floating corner: You -->
+        <video id="localVideo" autoplay playsinline muted></video>
       </div>
       <div class="controls">
         <select id="genderSelect">
@@ -93,7 +128,6 @@
   </main>
 
   <script>
-    // Your live Render backend URL
     const BACKEND_URL = "https://pairlive-server-08.onrender.com";
 
     const socket = io(BACKEND_URL, {
@@ -122,7 +156,6 @@
       ]
     };
 
-    // Connection feedback
     socket.on('connect', () => {
       statusEl.textContent = 'Server ready. Tap Start!';
     });
@@ -136,6 +169,7 @@
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         localVideo.srcObject = localStream;
+        await localVideo.play().catch(() => {});
         return true;
       } catch (err) {
         alert('Please allow Camera and Microphone permission in your browser settings.');
@@ -170,7 +204,10 @@
       });
 
       peerConnection.ontrack = (event) => {
-        remoteVideo.srcObject = event.streams[0];
+        if (event.streams && event.streams[0]) {
+          remoteVideo.srcObject = event.streams[0];
+          remoteVideo.play().catch(() => {});
+        }
       };
 
       peerConnection.onicecandidate = (event) => {
@@ -180,7 +217,6 @@
       };
     }
 
-    // Start / Next Button
     startBtn.addEventListener('click', async () => {
       const ready = await initCamera();
       if (!ready) return;
@@ -194,7 +230,6 @@
       socket.emit('find_match', genderSelect.value);
     });
 
-    // Stop Button
     stopBtn.addEventListener('click', () => {
       socket.emit('stop_chat');
       resetCall();
@@ -203,7 +238,6 @@
       stopBtn.disabled = true;
     });
 
-    // Matchmaking Events
     socket.on('waiting', (msg) => {
       statusEl.textContent = msg;
       addMessage(msg, 'system');
@@ -254,7 +288,6 @@
       addMessage(message, 'stranger');
     });
 
-    // Send Text Message
     chatForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = messageInput.value.trim();
